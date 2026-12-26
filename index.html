@@ -30,6 +30,7 @@ button:active{transform:scale(.98)}
 <h1>⚽ مين اللاعب؟</h1>
 <div>خمّن اللاعب من شعارات الأندية اللي لعب فيها</div>
 <div class="stats">
+<div class="stat"><b id="level">1</b><span>المستوى</span></div>
 <div class="stat"><b id="round">1</b><span>الجولة</span></div>
 <div class="stat"><b id="score">0</b><span>النقاط</span></div>
 <div class="stat"><b id="streak">0</b><span>صح ورا بعض 🔥</span></div>
@@ -57,9 +58,22 @@ const players=[
 {name:"روبرت ليفاندوفسكي",clubs:["ليخ بوزنان","بوروسيا دورتموند","بايرن ميونخ","برشلونة"]},
 {name:"أحمد حجازي",clubs:["الإسماعيلي","فيورنتينا","الأهلي","وست بروميتش","الاتحاد","نيوم"]}
 ];
-const enNames={"الأهلي":"Al Ahly","الزمالك":"Zamalek","الإسماعيلي":"Ismaily","المقاولون العرب":"Al Mokawloon","الترسانة":"Tersana","وادي دجلة":"Wadi Degla","بيراميدز":"Pyramids FC","نيوم":"Neom SC","ليفربول":"Liverpool","تشيلسي":"Chelsea","مانشستر يونايتد":"Manchester United","مانشستر سيتي":"Manchester City","أستون فيلا":"Aston Villa","وست بروميتش":"West Bromwich Albion","ستوك سيتي":"Stoke City","هدرسفيلد":"Huddersfield Town","ريال مدريد":"Real Madrid","برشلونة":"Barcelona","باريس سان جيرمان":"Paris Saint-Germain","موناكو":"Monaco","بايرن ميونخ":"Bayern Munich","بوروسيا دورتموند":"Borussia Dortmund","يوفنتوس":"Juventus","إنتر":"Inter Milan","ميلان":"AC Milan","روما":"Roma","فيورنتينا":"Fiorentina","نابولي":"Napoli","أياكس":"Ajax","بازل":"FC Basel","سيون":"FC Sion","سبورتنج لشبونة":"Sporting CP","باوك":"PAOK","أندرلخت":"Anderlecht","جينك":"Genk","سانتوس":"Santos","إنتر ميامي":"Inter Miami","النصر":"Al Nassr","الهلال":"Al Hilal","الاتحاد":"Al Ittihad","الريان":"Al Rayyan","بني ياس":"Baniyas","الوصل":"Al Wasl","قاسم باشا":"Kasimpasa","طرابزون سبور":"Trabzonspor","مولده":"Molde","ريد بول سالزبورج":"Red Bull Salzburg","فيردر بريمن":"Werder Bremen","فولفسبورج":"Wolfsburg","ليخ بوزنان":"Lech Poznan"};
+
+const hardPlayers=[
+{name:"حازم إمام",clubs:["الزمالك","أودينيزي","دي جرافشاب","الزمالك"]},
+{name:"عمرو زكي",clubs:["المنصورة","إنبي","لوكوموتيف موسكو","الزمالك","ويجان","هال سيتي"]},
+{name:"ميدو",clubs:["الزمالك","جنت","أياكس","سلتا فيجو","مارسيليا","روما","توتنهام","ميدلزبره"]},
+{name:"محمد زيدان",clubs:["المصري","ميدتيلاند","فيردر بريمن","ماينز","هامبورج","بوروسيا دورتموند"]},
+{name:"عبد الستار صبري",clubs:["المقاولون العرب","تيرول إنسبروك","بنفيكا","باوك","ماريتيمو"]},
+{name:"هانى رمزي",clubs:["الأهلي","نوشاتيل","فيردر بريمن","كايزرسلاوترن"]},
+{name:"سيرجيو أجويرو",clubs:["إنديبندينتي","أتلتيكو مدريد","مانشستر سيتي","برشلونة"]},
+{name:"أنطوان جريزمان",clubs:["ريال سوسيداد","أتلتيكو مدريد","برشلونة","أتلتيكو مدريد"]},
+{name:"بول بوجبا",clubs:["مانشستر يونايتد","يوفنتوس","مانشستر يونايتد","يوفنتوس","موناكو"]},
+{name:"جادون سانشو",clubs:["بوروسيا دورتموند","مانشستر يونايتد","بوروسيا دورتموند","تشيلسي","أستون فيلا"]}
+];
+const enNames={"ويجان":"Wigan Athletic","هال سيتي":"Hull City","جنت":"Gent","سلتا فيجو":"Celta Vigo","مارسيليا":"Marseille","توتنهام":"Tottenham Hotspur","ميدلزبره":"Middlesbrough","المصري":"Al Masry","ميدتيلاند":"FC Midtjylland","ماينز":"Mainz 05","هامبورج":"Hamburger SV","بنفيكا":"Benfica","ماريتيمو":"Maritimo","نوشاتيل":"Neuchatel Xamax","كايزرسلاوترن":"Kaiserslautern","إنديبندينتي":"Independiente","أتلتيكو مدريد":"Atletico Madrid","ريال سوسيداد":"Real Sociedad","المنصورة":"El Mansoura","إنبي":"ENPPI","لوكوموتيف موسكو":"Lokomotiv Moscow","أودينيزي":"Udinese","دي جرافشاب":"De Graafschap","تيرول إنسبروك":"Wacker Innsbruck","الأهلي":"Al Ahly","الزمالك":"Zamalek","الإسماعيلي":"Ismaily","المقاولون العرب":"Al Mokawloon","الترسانة":"Tersana","وادي دجلة":"Wadi Degla","بيراميدز":"Pyramids FC","نيوم":"Neom SC","ليفربول":"Liverpool","تشيلسي":"Chelsea","مانشستر يونايتد":"Manchester United","مانشستر سيتي":"Manchester City","أستون فيلا":"Aston Villa","وست بروميتش":"West Bromwich Albion","ستوك سيتي":"Stoke City","هدرسفيلد":"Huddersfield Town","ريال مدريد":"Real Madrid","برشلونة":"Barcelona","باريس سان جيرمان":"Paris Saint-Germain","موناكو":"Monaco","بايرن ميونخ":"Bayern Munich","بوروسيا دورتموند":"Borussia Dortmund","يوفنتوس":"Juventus","إنتر":"Inter Milan","ميلان":"AC Milan","روما":"Roma","فيورنتينا":"Fiorentina","نابولي":"Napoli","أياكس":"Ajax","بازل":"FC Basel","سيون":"FC Sion","سبورتنج لشبونة":"Sporting CP","باوك":"PAOK","أندرلخت":"Anderlecht","جينك":"Genk","سانتوس":"Santos","إنتر ميامي":"Inter Miami","النصر":"Al Nassr","الهلال":"Al Hilal","الاتحاد":"Al Ittihad","الريان":"Al Rayyan","بني ياس":"Baniyas","الوصل":"Al Wasl","قاسم باشا":"Kasimpasa","طرابزون سبور":"Trabzonspor","مولده":"Molde","ريد بول سالزبورج":"Red Bull Salzburg","فيردر بريمن":"Werder Bremen","فولفسبورج":"Wolfsburg","ليخ بوزنان":"Lech Poznan"};
 const cache=JSON.parse(localStorage.getItem('badges')||'{}');
-let order=[],round=0,score=0,streak=0,shown=1,current,locked=false;
+let order=[],round=0,score=0,streak=0,shown=1,current,locked=false,level=1,correctInLevel=0,pool=[];
 const $=id=>document.getElementById(id);
 const shuffle=a=>a.sort(()=>Math.random()-.5);
 async function loadBadges(){
@@ -75,24 +89,41 @@ async function loadBadges(){
   }
 }
 function drawPath(){
-  $('path').innerHTML=current.clubs.slice(0,shown).map(c=>'<span class="club"><img class="badge" data-club="'+c+'" alt="">'+c+'</span>').join('<span class="arrow">⬅️</span>')
+  $('path').innerHTML=current.clubs.slice(0,shown).map(c=>'<span class="club"><img class="badge" data-club="'+c+'" alt="">'+(level===3?'':c)+'</span>').join('<span class="arrow">⬅️</span>')
   +(shown<current.clubs.length?'<div><small>لسه فيه '+(current.clubs.length-shown)+' أندية مستخبية</small></div>':'');
   $('hintBtn').style.display=shown>=current.clubs.length?'none':'block';
   loadBadges();
 }
-function startGame(){order=shuffle([...players.keys()]).slice(0,10);round=0;score=0;streak=0;next();}
+function startGame(){level=1;score=0;streak=0;startLevel();}
+function startLevel(){
+  pool=level===1?players.slice(0,6):level===2?players.slice(6):hardPlayers;
+  order=shuffle([...pool.keys()]).slice(0,5);
+  round=0;correctInLevel=0;
+  $('level').textContent=level;
+  next();
+}
 function next(){
   if(round>=order.length){
-    $('path').innerHTML='🏆 خلصت اللعبة!<br>نقاطك: '+score;
-    $('options').innerHTML='<button onclick="startGame()">العب تاني 🔄</button>';
+    if(correctInLevel>=3&&level<3){
+      $('path').innerHTML='🎉 عدّيت المستوى '+level+'!<br>جبت '+correctInLevel+' من 5 صح';
+      $('options').innerHTML='<button onclick="level++;startLevel()">المستوى اللي بعده ⬅️</button>';
+    }else if(level===3&&correctInLevel>=3){
+      $('path').innerHTML='🏆 انت أسطورة! خلصت اللعبة كلها<br>نقاطك: '+score;
+      $('options').innerHTML='<button onclick="startGame()">العب من الأول 🔄</button>';
+    }else{
+      $('path').innerHTML='💀 جبت '+correctInLevel+' من 5 بس<br>لازم 3 صح على الأقل عشان تعدّي';
+      $('options').innerHTML='<button onclick="startLevel()">حاول المستوى ده تاني</button>';
+    }
     $('hintBtn').style.display='none';$('msg').textContent='';return;
   }
-  current=players[order[round]];shown=2;locked=false;
-  if(current.clubs.length<2)shown=1;
+  current=pool[order[round]];locked=false;
+  shown=level===1?current.clubs.length:level===2?2:1;
+  if(shown>current.clubs.length)shown=current.clubs.length;
   $('round').textContent=(round+1)+' / '+order.length;
   $('score').textContent=score;$('streak').textContent=streak;$('msg').textContent='';
   drawPath();
-  const opts=shuffle([current.name,...shuffle(players.filter(p=>p.name!==current.name)).slice(0,3).map(p=>p.name)]);
+  const all=[...players,...hardPlayers];
+  const opts=shuffle([current.name,...shuffle(all.filter(p=>p.name!==current.name)).slice(0,3).map(p=>p.name)]);
   $('options').innerHTML=opts.map(o=>'<button onclick="pick(this,\''+o+'\')">'+o+'</button>').join('');
 }
 function hint(){if(shown<current.clubs.length){shown++;drawPath();}}
@@ -100,8 +131,8 @@ function pick(btn,name){
   if(locked)return;locked=true;
   if(name===current.name){
     btn.classList.add('right');streak++;
-    const pts=Math.max(20,120-(shown-2)*25);
-    score+=pts;$('msg').textContent='🎉 صح! خدت '+pts+' نقطة';
+    const pts=level===1?50:Math.max(20,120-(shown-(level===2?2:1))*25)+(level===3?50:0);
+    score+=pts;correctInLevel++;$('msg').textContent='🎉 صح! خدت '+pts+' نقطة';
   }else{
     btn.classList.add('wrong');streak=0;
     $('msg').textContent='❌ غلط! هو '+current.name;
