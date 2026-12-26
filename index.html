@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مين اللاعب؟</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#052e16,#16a34a);color:#fff;padding:16px}
+.card{background:rgba(0,0,0,.35);border-radius:24px;padding:26px 20px;width:100%;max-width:420px;text-align:center}
+h1{margin:0 0 4px;font-size:32px}
+.stats{display:flex;gap:8px;margin:16px 0}
+.stat{flex:1;background:rgba(255,255,255,.12);border-radius:14px;padding:10px 4px}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;opacity:.85}
+#path{font-size:15px;line-height:1.4;min-height:110px;background:rgba(255,255,255,.1);border-radius:16px;padding:16px 8px;margin-bottom:14px}
+.club{display:inline-flex;flex-direction:column;align-items:center;gap:5px;margin:5px;vertical-align:top;width:78px}
+.badge{width:60px;height:60px;object-fit:contain;background:#fff;border-radius:16px;padding:5px}
+.arrow{font-size:20px;vertical-align:middle}
+button{width:100%;padding:15px;font-size:18px;font-weight:bold;border:none;border-radius:16px;margin-bottom:10px;cursor:pointer;background:#fff;color:#14532d}
+button:active{transform:scale(.98)}
+#hintBtn{background:transparent;color:#fde68a;border:2px dashed #fde68a}
+.right{background:#4ade80!important;color:#052e16!important}
+.wrong{background:#f87171!important;color:#450a0a!important}
+#msg{min-height:32px;font-size:19px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>⚽ مين اللاعب؟</h1>
+<div>خمّن اللاعب من شعارات الأندية اللي لعب فيها</div>
+<div class="stats">
+<div class="stat"><b id="round">1</b><span>الجولة</span></div>
+<div class="stat"><b id="score">0</b><span>النقاط</span></div>
+<div class="stat"><b id="streak">0</b><span>صح ورا بعض 🔥</span></div>
+</div>
+<div id="path"></div>
+<button id="hintBtn" onclick="hint()">💡 نادي كمان (النقاط هتقل)</button>
+<div id="options"></div>
+<div id="msg"></div>
+</div>
+<script>
+const players=[
+{name:"محمد صلاح",clubs:["المقاولون العرب","بازل","تشيلسي","فيورنتينا","روما","ليفربول"]},
+{name:"كريستيانو رونالدو",clubs:["سبورتنج لشبونة","مانشستر يونايتد","ريال مدريد","يوفنتوس","النصر"]},
+{name:"ليونيل ميسي",clubs:["برشلونة","باريس سان جيرمان","إنتر ميامي"]},
+{name:"محمد أبو تريكة",clubs:["الترسانة","الأهلي","بني ياس"]},
+{name:"عصام الحضري",clubs:["الأهلي","سيون","الإسماعيلي","الزمالك","وادي دجلة"]},
+{name:"نيمار",clubs:["سانتوس","برشلونة","باريس سان جيرمان","الهلال"]},
+{name:"كيليان مبابي",clubs:["موناكو","باريس سان جيرمان","ريال مدريد"]},
+{name:"إيرلينج هالاند",clubs:["مولده","ريد بول سالزبورج","بوروسيا دورتموند","مانشستر سيتي"]},
+{name:"زلاتان إبراهيموفيتش",clubs:["أياكس","يوفنتوس","إنتر","برشلونة","ميلان","باريس سان جيرمان","مانشستر يونايتد"]},
+{name:"شيكابالا",clubs:["الزمالك","باوك","الوصل","سبورتنج لشبونة","الإسماعيلي"]},
+{name:"رمضان صبحي",clubs:["الأهلي","ستوك سيتي","هدرسفيلد","بيراميدز"]},
+{name:"تريزيجيه",clubs:["الأهلي","أندرلخت","قاسم باشا","أستون فيلا","طرابزون سبور","الريان"]},
+{name:"كيفين دي بروين",clubs:["جينك","تشيلسي","فيردر بريمن","فولفسبورج","مانشستر سيتي","نابولي"]},
+{name:"روبرت ليفاندوفسكي",clubs:["ليخ بوزنان","بوروسيا دورتموند","بايرن ميونخ","برشلونة"]},
+{name:"أحمد حجازي",clubs:["الإسماعيلي","فيورنتينا","الأهلي","وست بروميتش","الاتحاد","نيوم"]}
+];
+const enNames={"الأهلي":"Al Ahly","الزمالك":"Zamalek","الإسماعيلي":"Ismaily","المقاولون العرب":"Al Mokawloon","الترسانة":"Tersana","وادي دجلة":"Wadi Degla","بيراميدز":"Pyramids FC","نيوم":"Neom SC","ليفربول":"Liverpool","تشيلسي":"Chelsea","مانشستر يونايتد":"Manchester United","مانشستر سيتي":"Manchester City","أستون فيلا":"Aston Villa","وست بروميتش":"West Bromwich Albion","ستوك سيتي":"Stoke City","هدرسفيلد":"Huddersfield Town","ريال مدريد":"Real Madrid","برشلونة":"Barcelona","باريس سان جيرمان":"Paris Saint-Germain","موناكو":"Monaco","بايرن ميونخ":"Bayern Munich","بوروسيا دورتموند":"Borussia Dortmund","يوفنتوس":"Juventus","إنتر":"Inter Milan","ميلان":"AC Milan","روما":"Roma","فيورنتينا":"Fiorentina","نابولي":"Napoli","أياكس":"Ajax","بازل":"FC Basel","سيون":"FC Sion","سبورتنج لشبونة":"Sporting CP","باوك":"PAOK","أندرلخت":"Anderlecht","جينك":"Genk","سانتوس":"Santos","إنتر ميامي":"Inter Miami","النصر":"Al Nassr","الهلال":"Al Hilal","الاتحاد":"Al Ittihad","الريان":"Al Rayyan","بني ياس":"Baniyas","الوصل":"Al Wasl","قاسم باشا":"Kasimpasa","طرابزون سبور":"Trabzonspor","مولده":"Molde","ريد بول سالزبورج":"Red Bull Salzburg","فيردر بريمن":"Werder Bremen","فولفسبورج":"Wolfsburg","ليخ بوزنان":"Lech Poznan"};
+const cache=JSON.parse(localStorage.getItem('badges')||'{}');
+let order=[],round=0,score=0,streak=0,shown=1,current,locked=false;
+const $=id=>document.getElementById(id);
+const shuffle=a=>a.sort(()=>Math.random()-.5);
+async function loadBadges(){
+  for(const img of document.querySelectorAll('img[data-club]')){
+    const club=img.dataset.club;
+    if(cache[club]){img.src=cache[club];continue;}
+    try{
+      const r=await fetch('https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t='+encodeURIComponent(enNames[club]||club));
+      const d=await r.json();
+      const url=d.teams&&d.teams[0]&&d.teams[0].strBadge;
+      if(url){cache[club]=url;localStorage.setItem('badges',JSON.stringify(cache));img.src=url;}
+    }catch(e){}
+  }
+}
+function drawPath(){
+  $('path').innerHTML=current.clubs.slice(0,shown).map(c=>'<span class="club"><img class="badge" data-club="'+c+'" alt="">'+c+'</span>').join('<span class="arrow">⬅️</span>')
+  +(shown<current.clubs.length?'<div><small>لسه فيه '+(current.clubs.length-shown)+' أندية مستخبية</small></div>':'');
+  $('hintBtn').style.display=shown>=current.clubs.length?'none':'block';
+  loadBadges();
+}
+function startGame(){order=shuffle([...players.keys()]).slice(0,10);round=0;score=0;streak=0;next();}
+function next(){
+  if(round>=order.length){
+    $('path').innerHTML='🏆 خلصت اللعبة!<br>نقاطك: '+score;
+    $('options').innerHTML='<button onclick="startGame()">العب تاني 🔄</button>';
+    $('hintBtn').style.display='none';$('msg').textContent='';return;
+  }
+  current=players[order[round]];shown=2;locked=false;
+  if(current.clubs.length<2)shown=1;
+  $('round').textContent=(round+1)+' / '+order.length;
+  $('score').textContent=score;$('streak').textContent=streak;$('msg').textContent='';
+  drawPath();
+  const opts=shuffle([current.name,...shuffle(players.filter(p=>p.name!==current.name)).slice(0,3).map(p=>p.name)]);
+  $('options').innerHTML=opts.map(o=>'<button onclick="pick(this,\''+o+'\')">'+o+'</button>').join('');
+}
+function hint(){if(shown<current.clubs.length){shown++;drawPath();}}
+function pick(btn,name){
+  if(locked)return;locked=true;
+  if(name===current.name){
+    btn.classList.add('right');streak++;
+    const pts=Math.max(20,120-(shown-2)*25);
+    score+=pts;$('msg').textContent='🎉 صح! خدت '+pts+' نقطة';
+  }else{
+    btn.classList.add('wrong');streak=0;
+    $('msg').textContent='❌ غلط! هو '+current.name;
+    [...$('options').children].forEach(b=>{if(b.textContent===current.name)b.classList.add('right');});
+  }
+  shown=current.clubs.length;drawPath();
+  $('score').textContent=score;$('streak').textContent=streak;
+  round++;setTimeout(next,2500);
+}
+startGame();
+</script>
+</body>
+</html>
