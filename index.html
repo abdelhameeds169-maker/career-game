@@ -72,6 +72,8 @@ const hardPlayers=[
 {name:"جادون سانشو",clubs:["بوروسيا دورتموند","مانشستر يونايتد","بوروسيا دورتموند","تشيلسي","أستون فيلا"]}
 ];
 const enNames={"ويجان":"Wigan Athletic","هال سيتي":"Hull City","جنت":"Gent","سلتا فيجو":"Celta Vigo","مارسيليا":"Marseille","توتنهام":"Tottenham Hotspur","ميدلزبره":"Middlesbrough","المصري":"Al Masry","ميدتيلاند":"FC Midtjylland","ماينز":"Mainz 05","هامبورج":"Hamburger SV","بنفيكا":"Benfica","ماريتيمو":"Maritimo","نوشاتيل":"Neuchatel Xamax","كايزرسلاوترن":"Kaiserslautern","إنديبندينتي":"Independiente","أتلتيكو مدريد":"Atletico Madrid","ريال سوسيداد":"Real Sociedad","المنصورة":"El Mansoura","إنبي":"ENPPI","لوكوموتيف موسكو":"Lokomotiv Moscow","أودينيزي":"Udinese","دي جرافشاب":"De Graafschap","تيرول إنسبروك":"Wacker Innsbruck","الأهلي":"Al Ahly","الزمالك":"Zamalek","الإسماعيلي":"Ismaily","المقاولون العرب":"Al Mokawloon","الترسانة":"Tersana","وادي دجلة":"Wadi Degla","بيراميدز":"Pyramids FC","نيوم":"Neom SC","ليفربول":"Liverpool","تشيلسي":"Chelsea","مانشستر يونايتد":"Manchester United","مانشستر سيتي":"Manchester City","أستون فيلا":"Aston Villa","وست بروميتش":"West Bromwich Albion","ستوك سيتي":"Stoke City","هدرسفيلد":"Huddersfield Town","ريال مدريد":"Real Madrid","برشلونة":"Barcelona","باريس سان جيرمان":"Paris Saint-Germain","موناكو":"Monaco","بايرن ميونخ":"Bayern Munich","بوروسيا دورتموند":"Borussia Dortmund","يوفنتوس":"Juventus","إنتر":"Inter Milan","ميلان":"AC Milan","روما":"Roma","فيورنتينا":"Fiorentina","نابولي":"Napoli","أياكس":"Ajax","بازل":"FC Basel","سيون":"FC Sion","سبورتنج لشبونة":"Sporting CP","باوك":"PAOK","أندرلخت":"Anderlecht","جينك":"Genk","سانتوس":"Santos","إنتر ميامي":"Inter Miami","النصر":"Al Nassr","الهلال":"Al Hilal","الاتحاد":"Al Ittihad","الريان":"Al Rayyan","بني ياس":"Baniyas","الوصل":"Al Wasl","قاسم باشا":"Kasimpasa","طرابزون سبور":"Trabzonspor","مولده":"Molde","ريد بول سالزبورج":"Red Bull Salzburg","فيردر بريمن":"Werder Bremen","فولفسبورج":"Wolfsburg","ليخ بوزنان":"Lech Poznan"};
+
+const wikiNames={"الأهلي":"Al_Ahly_SC","الزمالك":"Zamalek_SC","الإسماعيلي":"Ismaily_SC","المصري":"Al-Masry_SC","المقاولون العرب":"Al_Mokawloon_Al_Arab_SC","الترسانة":"Tersana_SC","وادي دجلة":"Wadi_Degla_SC","بيراميدز":"Pyramids_FC","إنبي":"ENPPI_SC","المنصورة":"El_Mansoura_SC","نيوم":"Neom_SC","فيردر بريمن":"SV_Werder_Bremen","ماينز":"1._FSV_Mainz_05","هامبورج":"Hamburger_SV","ميدتيلاند":"FC_Midtjylland","قاسم باشا":"Kasımpaşa_SK","طرابزون سبور":"Trabzonspor","سبورتنج لشبونة":"Sporting_CP","ريد بول سالزبورج":"FC_Red_Bull_Salzburg","ليخ بوزنان":"Lech_Poznań","أتلتيكو مدريد":"Atlético_Madrid","سلتا فيجو":"RC_Celta_de_Vigo","توتنهام":"Tottenham_Hotspur_F.C.","ويجان":"Wigan_Athletic_F.C.","هال سيتي":"Hull_City_A.F.C.","ميدلزبره":"Middlesbrough_F.C.","لوكوموتيف موسكو":"FC_Lokomotiv_Moscow","دي جرافشاب":"De_Graafschap","تيرول إنسبروك":"FC_Wacker_Innsbruck","نوشاتيل":"Neuchâtel_Xamax","كايزرسلاوترن":"1._FC_Kaiserslautern","ماريتيمو":"C.S._Marítimo","جنت":"K.A.A._Gent","جينك":"K.R.C._Genk","أندرلخت":"R.S.C._Anderlecht","باوك":"PAOK_FC","مولده":"Molde_FK","بازل":"FC_Basel","سيون":"FC_Sion","النصر":"Al-Nassr_FC","الهلال":"Al-Hilal_SFC","الاتحاد":"Al-Ittihad_Club","الريان":"Al-Rayyan_SC","بني ياس":"Baniyas_Club","الوصل":"Al_Wasl_F.C.","إنتر ميامي":"Inter_Miami_CF","سانتوس":"Santos_FC","إنديبندينتي":"Club_Atlético_Independiente"};
 const cache=JSON.parse(localStorage.getItem('badges')||'{}');
 let order=[],round=0,score=0,streak=0,shown=1,current,locked=false,level=1,correctInLevel=0,pool=[];
 const $=id=>document.getElementById(id);
@@ -80,12 +82,24 @@ async function loadBadges(){
   for(const img of document.querySelectorAll('img[data-club]')){
     const club=img.dataset.club;
     if(cache[club]){img.src=cache[club];continue;}
+    let url=null;
     try{
-      const r=await fetch('https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t='+encodeURIComponent(enNames[club]||club));
+      const title=wikiNames[club]||(enNames[club]||club).split('|')[0].replace(/ /g,'_');
+      const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title));
       const d=await r.json();
-      const url=d.teams&&d.teams[0]&&d.teams[0].strBadge;
-      if(url){cache[club]=url;localStorage.setItem('badges',JSON.stringify(cache));img.src=url;}
+      url=(d.thumbnail&&d.thumbnail.source)||(d.originalimage&&d.originalimage.source);
     }catch(e){}
+    if(!url){
+      try{
+        for(const q of (enNames[club]||club).split('|')){
+          const r=await fetch('https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t='+encodeURIComponent(q));
+          const d=await r.json();
+          url=d.teams&&d.teams[0]&&d.teams[0].strBadge;
+          if(url)break;
+        }
+      }catch(e){}
+    }
+    if(url){cache[club]=url;localStorage.setItem('badges',JSON.stringify(cache));img.src=url;}
   }
 }
 function drawPath(){
